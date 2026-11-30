@@ -49,7 +49,7 @@ function previewGate(request: NextRequest): NextResponse | null {
 
 // Landing-only preview: when LANDING_ONLY is set, only the homepage (and its
 // images) is reachable; every other page redirects home and APIs are closed.
-const LANDING_ALLOWED = ["/", "/api/health", "/favicon.ico"];
+const LANDING_ALLOWED = ["/", "/about", "/api/health", "/favicon.ico"];
 
 function landingOnly(request: NextRequest): NextResponse | null {
   if (!process.env.LANDING_ONLY) return null;

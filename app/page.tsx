@@ -1,6 +1,8 @@
 import Link from "next/link";
+import SiteHeader from "@/components/SiteHeader";
 import SiteFooter, { LinkedInIcon } from "@/components/SiteFooter";
-import { BRAND, CONTACT, FOUNDER } from "@/lib/brand";
+import ZoomImage from "@/components/ZoomImage";
+import { BRAND, CONTACT, FOUNDER, MEMBER_BANNER, PLATFORM_SCOPE } from "@/lib/brand";
 
 const PILLARS = [
     { letter: "H", title: "Housing & Health", description: "Social infrastructure and well-being: housing availability and healthcare investment." },
@@ -64,7 +66,7 @@ const PUBLICATIONS = [
 ];
 
 const MEMBER_ACCESS = [
-    { title: "HEART-AI Assistant", description: "Ask questions on HEART scores, rankings and forecasts, with a capped daily query allowance." },
+    { title: "HEART-AI Assistant", description: MEMBER_BANNER.assistantCard },
     { title: "Country Dashboard", description: "HEART Scores, resilience and affordability rankings for every country in the model." },
     { title: "Country Comparison", description: "Compare two economies side by side across the HEART pillars." },
     { title: "Rankings by Year", description: "Historical rankings and the model’s forecast outlook." },
@@ -84,41 +86,16 @@ const LINKEDIN_ACTIVITY = `${FOUNDER.linkedin}/recent-activity/all/`;
 export default function LandingPage() {
     return (
         <div className="min-h-screen bg-white text-slate-900">
-            {/* Header */}
-            <header className="border-b border-slate-200 sticky top-0 z-30 bg-white/90 backdrop-blur-sm">
-                <div className="container mx-auto px-4 py-3 flex items-center justify-between gap-4">
-                    <Link href="/" className="flex items-center gap-3 min-w-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={BRAND.emblem} alt={BRAND.fullName} className="h-11 w-11 rounded-xl shrink-0" />
-                        <span className="leading-tight hidden sm:block">
-                            <span className="block font-bold text-brand-800 text-sm md:text-base">{BRAND.name}</span>
-                            <span className="block text-xs text-slate-500">{BRAND.shortTag}</span>
-                        </span>
-                    </Link>
-                    <nav className="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
-                        <a href="#about" className="hover:text-brand-700 transition-colors">The Model</a>
-                        <a href="#founder" className="hover:text-brand-700 transition-colors">Founder</a>
-                        <a href="#publications" className="hover:text-brand-700 transition-colors">Publications</a>
-                        <a href="#contact" className="hover:text-brand-700 transition-colors">Contact</a>
-                    </nav>
-                    <div className="flex items-center gap-2 shrink-0">
-                        <Link href="/login" className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-brand-700 transition-colors">
-                            Member sign in
-                        </Link>
-                        <Link href="/signup" className="px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg transition-colors">
-                            Member Registration
-                        </Link>
-                    </div>
-                </div>
-            </header>
+            <SiteHeader />
 
             {/* Hero */}
             <section className="relative overflow-hidden bg-gradient-to-b from-brand-50/70 to-white">
                 <div className="container mx-auto px-4 py-16 md:py-20">
                     <div className="grid md:grid-cols-2 gap-12 items-center">
                         <div className="text-center md:text-left">
-                            <span className="inline-block text-xs font-semibold uppercase tracking-wider text-brand-700 bg-white border border-brand-100 rounded-full px-3 py-1 mb-6">
-                                Proprietary IP &middot; Registered with the Government of Canada
+                            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-brand-700 bg-white border border-brand-100 rounded-full px-3 py-1 mb-6 shadow-sm">
+                                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                                {BRAND.portalBadge}
                             </span>
                             <h1 className="text-4xl md:text-5xl font-black tracking-tight text-brand-900">
                                 {BRAND.name}
@@ -183,22 +160,104 @@ export default function LandingPage() {
                         </div>
                     ))}
                 </div>
+
+                {/* Platform Scope & AI Status callout */}
+                <div className="mt-10 relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white p-8 md:p-10 shadow-xl shadow-brand-900/20">
+                    <div aria-hidden className="absolute -top-20 -right-16 h-64 w-64 rounded-full bg-sky-400/20 blur-3xl" />
+                    <div className="relative flex flex-col md:flex-row gap-6 md:gap-10">
+                        <div className="md:w-56 shrink-0">
+                            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 border border-white/20 text-sky-300">
+                                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path d="M12 8v5M12 16h.01" strokeLinecap="round" />
+                                </svg>
+                            </span>
+                            <h3 className="mt-4 text-xl font-bold leading-snug">{PLATFORM_SCOPE.title}</h3>
+                        </div>
+                        <div className="space-y-4 text-[15px] leading-relaxed text-brand-50/90">
+                            {PLATFORM_SCOPE.paragraphs.map((p) => (
+                                <p key={p.slice(0, 24)}>{p}</p>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                {/* Ecosystem Intelligence Diagram */}
+                <div className="mt-14">
+                    <div className="text-center max-w-2xl mx-auto mb-6">
+                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600 mb-2">The HEART Ecosystem</p>
+                        <h3 className="text-xl md:text-2xl font-bold text-brand-900">Unified economic &amp; geopolitical intelligence</h3>
+                    </div>
+                    <ZoomImage src={BRAND.ecosystem} alt="The HEART Eco System: Unified Economic & Geopolitical Intelligence" />
+                </div>
+            </section>
+
+            {/* Simple Score Explanation */}
+            <section id="score" className="bg-slate-50 border-t border-slate-200 scroll-mt-20">
+                <div className="container mx-auto px-4 py-16 md:py-20">
+                    <div className="text-center max-w-2xl mx-auto mb-8">
+                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600 mb-2">The HEART Score</p>
+                        <h2 className="text-2xl md:text-3xl font-bold text-brand-900">One alphanumeric score, read in a glance</h2>
+                    </div>
+                    <div className="max-w-5xl mx-auto">
+                        <ZoomImage src={BRAND.scoreExplained} alt="HEART Score – Simple Explanation (1A+, 0.0D−, 0.72B+)" />
+                    </div>
+                </div>
+            </section>
+
+            {/* Complimentary Member Access */}
+            <section id="membership" className="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white scroll-mt-20">
+                <div className="container mx-auto px-4 py-16 md:py-20">
+                    <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
+                        <div>
+                            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-200 mb-3">{MEMBER_BANNER.label}</p>
+                            <h2 className="text-3xl md:text-4xl font-bold">{MEMBER_BANNER.headline}</h2>
+                            <p className="mt-4 text-brand-50/90">{MEMBER_BANNER.description}</p>
+                            <div className="mt-8 flex flex-col sm:flex-row gap-4">
+                                <Link href="/signup" className="px-8 py-3.5 bg-white text-brand-800 hover:bg-brand-50 font-semibold rounded-lg text-center transition-colors">
+                                    Register as a Member
+                                </Link>
+                                <Link href="/login" className="px-8 py-3.5 border border-white/40 hover:bg-white/10 font-semibold rounded-lg text-center transition-colors">
+                                    Member Sign In
+                                </Link>
+                            </div>
+                        </div>
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            {MEMBER_ACCESS.map((m) => (
+                                <div key={m.title} className="rounded-2xl bg-white/10 border border-white/15 p-6 backdrop-blur">
+                                    <h3 className="font-bold">{m.title}</h3>
+                                    <p className="mt-2 text-sm text-brand-50/85">{m.description}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             </section>
 
             {/* Founder & Chief Economist */}
-            <section id="founder" className="bg-slate-50 border-y border-slate-200 scroll-mt-20">
+            <section id="founder" className="bg-slate-50 border-b border-slate-200 scroll-mt-20">
                 <div className="container mx-auto px-4 py-16 md:py-20">
-                    <div className="grid lg:grid-cols-[1.1fr_1fr] gap-12 items-start">
-                        <div>
-                            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600 mb-3">Founder &amp; Chief Economist</p>
-                            <h2 className="text-3xl md:text-4xl font-bold text-brand-900">{FOUNDER.name}</h2>
-                            <p className="mt-3 text-base font-semibold text-brand-700">{FOUNDER.title}</p>
-                            <p className="mt-6 text-slate-600">
-                                {FOUNDER.name} is the creator, owner and author of the HEART Score Economic Model. A
-                                practitioner-scholar, he brings more than 27 years of commercial and investment banking
-                                experience to the study of economic resilience, shocks and affordability.
-                            </p>
-                            <ul className="mt-6 grid sm:grid-cols-2 gap-3">
+                    <div className="max-w-5xl mx-auto">
+                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600 mb-3">Founder &amp; Chief Economist</p>
+                        <h2 className="text-3xl md:text-4xl font-bold text-brand-900">{FOUNDER.name}</h2>
+                        <p className="mt-3 text-base font-semibold text-brand-700">{FOUNDER.title}</p>
+                        <div className="mt-6 grid lg:grid-cols-[1.1fr_1fr] gap-8 items-start">
+                            <div>
+                                <p className="text-slate-600">
+                                    {FOUNDER.name} is the creator, owner and author of the HEART Score Economic Model. A
+                                    practitioner-scholar, he brings more than 27 years of commercial and investment banking
+                                    experience to the study of economic resilience, shocks and affordability.
+                                </p>
+                                <a
+                                    href={FOUNDER.linkedin}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold transition-colors"
+                                >
+                                    <LinkedInIcon className="h-5 w-5" /> Follow on LinkedIn
+                                </a>
+                            </div>
+                            <ul className="grid sm:grid-cols-2 gap-3">
                                 {FOUNDER_HIGHLIGHTS.map((h) => (
                                     <li key={h} className="flex gap-3 items-start text-sm text-slate-700">
                                         <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-500" />
@@ -206,24 +265,10 @@ export default function LandingPage() {
                                     </li>
                                 ))}
                             </ul>
-                            <a
-                                href={FOUNDER.linkedin}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold transition-colors"
-                            >
-                                <LinkedInIcon className="h-5 w-5" /> Follow on LinkedIn
-                            </a>
                         </div>
-                        <a href={BRAND.founderBio} target="_blank" rel="noopener noreferrer" className="block group" title="Open the full biography">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                                src={BRAND.founderBio}
-                                alt={`Executive biography of ${FOUNDER.name}`}
-                                className="w-full max-w-lg mx-auto h-auto rounded-2xl shadow-xl shadow-brand-900/15 ring-1 ring-slate-200 group-hover:shadow-2xl transition"
-                            />
-                            <span className="block text-center text-xs text-slate-500 mt-3">Click to view full size</span>
-                        </a>
+                    </div>
+                    <div className="mt-10 max-w-6xl mx-auto">
+                        <ZoomImage src={BRAND.founderBio} alt={`Executive biography of ${FOUNDER.name}`} />
                     </div>
                 </div>
             </section>
@@ -264,73 +309,37 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            {/* Freemium Member Registration */}
-            <section id="membership" className="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 text-white scroll-mt-20">
-                <div className="container mx-auto px-4 py-16 md:py-20">
-                    <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
-                        <div>
-                            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-200 mb-3">Freemium Member Registration</p>
-                            <h2 className="text-3xl md:text-4xl font-bold">Complimentary access for registered members</h2>
-                            <p className="mt-4 text-brand-50/90">
-                                Register to explore HEART Scores and rankings and to put questions to the HEART-AI Assistant.
-                                The HEART methodology is proprietary and closed-source: members see scores, grades and rankings,
-                                not the model behind them.
-                            </p>
-                            <div className="mt-8 flex flex-col sm:flex-row gap-4">
-                                <Link href="/signup" className="px-8 py-3.5 bg-white text-brand-800 hover:bg-brand-50 font-semibold rounded-lg text-center transition-colors">
-                                    Register as a Member
-                                </Link>
-                                <Link href="/login" className="px-8 py-3.5 border border-white/40 hover:bg-white/10 font-semibold rounded-lg text-center transition-colors">
-                                    Member sign in
-                                </Link>
-                            </div>
-                        </div>
-                        <div className="grid sm:grid-cols-2 gap-4">
-                            {MEMBER_ACCESS.map((m) => (
-                                <div key={m.title} className="rounded-2xl bg-white/10 border border-white/15 p-6 backdrop-blur">
-                                    <h3 className="font-bold">{m.title}</h3>
-                                    <p className="mt-2 text-sm text-brand-50/85">{m.description}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             {/* Two-tier contact */}
-            <section id="contact" className="container mx-auto px-4 py-16 md:py-20 scroll-mt-20">
-                <div className="text-center max-w-2xl mx-auto mb-10">
-                    <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600 mb-3">Contact</p>
-                    <h2 className="text-2xl md:text-4xl font-bold text-brand-900">How to reach us</h2>
-                </div>
-                <div className="grid gap-6 md:grid-cols-2 max-w-5xl mx-auto">
-                    <div className="rounded-2xl border border-slate-200 p-8 flex flex-col">
-                        <h3 className="text-lg font-bold text-slate-900">Institutional Collaboration, Licensing &amp; Acquisition</h3>
-                        <p className="mt-3 text-sm text-slate-600">
-                            For banks, asset managers, sovereign funds and institutional partners. Please contact the Founder
-                            directly by LinkedIn Direct Message.
-                        </p>
-                        <a
-                            href={FOUNDER.linkedin}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="mt-auto pt-6 inline-flex"
-                        >
-                            <span className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold transition-colors">
-                                <LinkedInIcon className="h-5 w-5" /> Message on LinkedIn
-                            </span>
-                        </a>
+            <section id="contact" className="bg-slate-50 border-t border-slate-200 scroll-mt-20">
+                <div className="container mx-auto px-4 py-16 md:py-20">
+                    <div className="text-center max-w-2xl mx-auto mb-10">
+                        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-brand-600 mb-3">Contact</p>
+                        <h2 className="text-2xl md:text-4xl font-bold text-brand-900">How to reach us</h2>
                     </div>
-                    <div className="rounded-2xl border border-slate-200 p-8 flex flex-col">
-                        <h3 className="text-lg font-bold text-slate-900">All Other General Inquiries</h3>
-                        <p className="mt-3 text-sm text-slate-600">
-                            For member support, media and every other question, email us and we will respond.
-                        </p>
-                        <a href={`mailto:${CONTACT.generalEmail}`} className="mt-auto pt-6 inline-flex">
-                            <span className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold transition-colors">
-                                {CONTACT.generalEmail}
-                            </span>
-                        </a>
+                    <div className="grid gap-6 md:grid-cols-2 max-w-5xl mx-auto">
+                        <div className="rounded-2xl border border-slate-200 bg-white p-8 flex flex-col">
+                            <h3 className="text-lg font-bold text-slate-900">Institutional Collaboration, Licensing &amp; Acquisition</h3>
+                            <p className="mt-3 text-sm text-slate-600">
+                                For banks, asset managers, sovereign funds and institutional partners. Please contact the Founder
+                                directly by LinkedIn Direct Message.
+                            </p>
+                            <a href={FOUNDER.linkedin} target="_blank" rel="noopener noreferrer" className="mt-auto pt-6 inline-flex">
+                                <span className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0A66C2] hover:bg-[#004182] text-white font-semibold transition-colors">
+                                    <LinkedInIcon className="h-5 w-5" /> Message on LinkedIn
+                                </span>
+                            </a>
+                        </div>
+                        <div className="rounded-2xl border border-slate-200 bg-white p-8 flex flex-col">
+                            <h3 className="text-lg font-bold text-slate-900">All Other General Inquiries</h3>
+                            <p className="mt-3 text-sm text-slate-600">
+                                For member support, media and every other question, email us and we will respond.
+                            </p>
+                            <a href={`mailto:${CONTACT.generalEmail}`} className="mt-auto pt-6 inline-flex">
+                                <span className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold transition-colors">
+                                    {CONTACT.generalEmail}
+                                </span>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </section>

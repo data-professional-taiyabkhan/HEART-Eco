@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import AppNav from "@/components/AppNav";
 import ChatText from "@/components/ChatText";
+import { CHAT_NOTICE } from "@/lib/brand";
 
 interface Message {
     role: "user" | "assistant";
@@ -117,7 +118,7 @@ export default function AssistantPage() {
                                 <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-400 rounded-full border-2 border-slate-50 animate-pulse" />
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-gray-900">HEART AI</h1>
+                                <h1 className="text-2xl font-bold text-gray-900">HEART-AI</h1>
                                 <p className="text-sm text-brand-600">
                                     Powered by HEART Score Economic Model
                                 </p>
@@ -150,7 +151,7 @@ export default function AssistantPage() {
                                         Hi there! 👋
                                     </h2>
                                     <p className="text-gray-500 max-w-md">
-                                        I&apos;m HEART AI, your assistant for the HEART Score Economic
+                                        I&apos;m HEART-AI, your assistant for the HEART Score Economic
                                         Model. Ask me about countries, rankings, forecasts, or
                                         methodology.
                                     </p>
@@ -193,7 +194,7 @@ export default function AssistantPage() {
                                                         <span className="text-white text-[10px] font-bold">H</span>
                                                     </div>
                                                     <span className="text-xs font-medium text-brand-600">
-                                                        HEART AI
+                                                        HEART-AI
                                                     </span>
                                                 </div>
                                             )}
@@ -212,7 +213,7 @@ export default function AssistantPage() {
                                                     <span className="text-white text-[10px] font-bold">H</span>
                                                 </div>
                                                 <span className="text-xs font-medium text-brand-600">
-                                                    HEART AI is thinking...
+                                                    HEART-AI is thinking...
                                                 </span>
                                             </div>
                                             <div className="flex gap-1.5">
@@ -270,8 +271,11 @@ export default function AssistantPage() {
                                 </svg>
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400 mt-2 ml-1">
-                            Press Enter to send · Shift+Enter for new line · Answers come from the HEART Model data
+                        <p className="text-[12.5px] leading-snug text-slate-500 mt-2 ml-1">
+                            {CHAT_NOTICE}
+                        </p>
+                        <p className="text-[11px] text-gray-400 mt-1 ml-1">
+                            Press Enter to send · Shift+Enter for new line
                         </p>
                     </div>
                 </div>

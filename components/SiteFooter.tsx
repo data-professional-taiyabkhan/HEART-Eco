@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND, CONTACT, FOUNDER, LEGAL } from "@/lib/brand";
+import { BRAND, CONTACT, DISCLAIMER, ECOSYSTEM_NOTE, FOUNDER, LEGAL, RESEARCH_HUB } from "@/lib/brand";
 
 function LinkedInIcon({ className = "h-4 w-4" }: { className?: string }) {
     return (
@@ -11,22 +11,28 @@ function LinkedInIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 export { LinkedInIcon };
 
-/** Legal line used on every page (landing, app pages, auth pages). */
+/** Copyright + IP registration line, used on every page. */
 export function LegalNotice({ dark = false }: { dark?: boolean }) {
     return (
-        <div className={`text-center text-xs leading-relaxed ${dark ? "text-brand-100/80" : "text-slate-500"}`}>
-            <p>&copy; {LEGAL.copyright}</p>
-            <p className="mt-1">
-                Official IP Registration Number:{" "}
-                <span className={`font-semibold ${dark ? "text-white" : "text-slate-700"}`}>
-                    {LEGAL.ipRegistrationNumber}
-                </span>
+        <div className={`text-center leading-relaxed ${dark ? "text-brand-100/85" : "text-slate-600"}`}>
+            <p className="text-[14px]">&copy; {LEGAL.copyright}</p>
+            <p className={`mt-2 py-1.5 text-[16px] font-bold tracking-wide ${dark ? "text-white" : "text-slate-800"}`}>
+                Official IP Registration Number: {LEGAL.ipRegistrationNumber}
             </p>
         </div>
     );
 }
 
-/** Full footer for the public homepage. */
+/** Global informational / no-advice disclaimer, shown on every page. */
+export function Disclaimer({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
+    return (
+        <p className={`text-[13px] leading-relaxed ${dark ? "text-slate-300/90" : "text-slate-500"} ${className}`}>
+            {DISCLAIMER}
+        </p>
+    );
+}
+
+/** Full footer for the public pages (homepage, About). */
 export default function SiteFooter() {
     return (
         <footer id="contact-footer" className="bg-brand-900 text-white">
@@ -47,11 +53,15 @@ export default function SiteFooter() {
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-200">Explore</p>
                         <nav className="mt-4 flex flex-col gap-2 text-sm text-white/85">
-                            <a href="#about" className="hover:text-white">The Model</a>
-                            <a href="#founder" className="hover:text-white">Founder &amp; Chief Economist</a>
-                            <a href="#publications" className="hover:text-white">Research &amp; Publications</a>
-                            <a href="#membership" className="hover:text-white">Member Registration</a>
-                            <Link href="/login" className="hover:text-white">Member sign in</Link>
+                            <Link href="/#about" className="hover:text-white">The Model</Link>
+                            <Link href="/about" className="hover:text-white">About HEART</Link>
+                            <Link href="/#founder" className="hover:text-white">Founder &amp; Chief Economist</Link>
+                            <Link href="/#publications" className="hover:text-white">Research &amp; Publications</Link>
+                            <a href={RESEARCH_HUB} target="_blank" rel="noopener noreferrer" className="hover:text-white">
+                                Research Hub &#8599;
+                            </a>
+                            <Link href="/#membership" className="hover:text-white">Member Registration</Link>
+                            <Link href="/login" className="hover:text-white">Member Sign In</Link>
                         </nav>
                     </div>
 
@@ -72,8 +82,21 @@ export default function SiteFooter() {
                     </div>
                 </div>
             </div>
+
+            {/* Ecosystem note + disclaimer, directly above the bottom bar */}
             <div className="border-t border-white/10">
-                <div className="container mx-auto px-4 py-6">
+                <div className="container mx-auto px-4 py-8 max-w-5xl space-y-5">
+                    <p className="text-sm leading-relaxed text-white/90 text-center">
+                        <span className="font-semibold text-sky-300">{ECOSYSTEM_NOTE.slice(0, ECOSYSTEM_NOTE.indexOf(":") + 1)}</span>
+                        {ECOSYSTEM_NOTE.slice(ECOSYSTEM_NOTE.indexOf(":") + 1)}
+                    </p>
+                    <Disclaimer dark className="text-center" />
+                </div>
+            </div>
+
+            {/* Bottom bar */}
+            <div className="border-t border-white/10 bg-[#071833]">
+                <div className="container mx-auto px-4 py-7">
                     <LegalNotice dark />
                 </div>
             </div>
@@ -85,8 +108,9 @@ export default function SiteFooter() {
 export function AppFooter() {
     return (
         <footer className="border-t border-slate-200 bg-white/70 mt-10">
-            <div className="container mx-auto px-4 py-6 space-y-2">
+            <div className="container mx-auto px-4 py-6 space-y-4 max-w-5xl">
                 <p className="text-center text-sm italic text-slate-600">&ldquo;{BRAND.motto}&rdquo;</p>
+                <Disclaimer className="text-center" />
                 <LegalNotice />
             </div>
         </footer>

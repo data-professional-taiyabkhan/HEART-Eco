@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LegalNotice } from "@/components/SiteFooter";
+import { Disclaimer, LegalNotice } from "@/components/SiteFooter";
 import { BRAND } from "@/lib/brand";
 
 const PILLARS = [
@@ -75,6 +75,7 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
                 <div className="lg:hidden mt-10 max-w-md">
                     <LegalNotice />
                 </div>
+                <Disclaimer className="mt-8 max-w-md text-center text-[12px]" />
             </main>
         </div>
     );

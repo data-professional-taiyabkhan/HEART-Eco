@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import AuthShell from "@/components/AuthShell";
 import AuthField from "@/components/AuthField";
+import { IP_NOTICE, TERMS_CHECKBOX_LABEL } from "@/lib/brand";
 
 export default function SignupPage() {
     const [fullName, setFullName] = useState("");
@@ -14,6 +15,9 @@ export default function SignupPage() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [submitted, setSubmitted] = useState(false);
+    const [acceptedTerms, setAcceptedTerms] = useState(false);
+    const [termsError, setTermsError] = useState(false);
+    const [showNotice, setShowNotice] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -27,6 +31,10 @@ export default function SignupPage() {
             setError("Passwords do not match.");
             return;
         }
+        if (!acceptedTerms) {
+            setTermsError(true);
+            return;
+        }
 
         setLoading(true);
         try {
@@ -35,7 +43,13 @@ export default function SignupPage() {
                 email,
                 password,
                 options: {
-                    data: { full_name: fullName },
+                    // Acceptance is stored on the profile by the database trigger. The membership
+                    // tier is NOT sent from here: the trigger always sets launch_complimentary.
+                    data: {
+                        full_name: fullName,
+                        accepted_terms_ip: true,
+                        accepted_terms_ip_at: new Date().toISOString(),
+                    },
                     emailRedirectTo: `${(process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/+$/, "")}/auth/callback`,
                 },
             });
@@ -88,6 +102,47 @@ export default function SignupPage() {
                     <AuthField label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@example.com" />
                     <AuthField label="Password" type="password" value={password} onChange={setPassword} autoComplete="new-password" placeholder="At least 8 characters" />
                     <AuthField label="Confirm password" type="password" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" placeholder="Repeat your password" />
+
+                    <div>
+                        <label className={`flex gap-3 items-start rounded-xl border px-4 py-3 cursor-pointer transition ${termsError ? "border-red-300 bg-red-50" : "border-slate-200 bg-slate-50 hover:border-brand-200"}`}>
+                            <input
+                                type="checkbox"
+                                checked={acceptedTerms}
+                                onChange={(e) => {
+                                    setAcceptedTerms(e.target.checked);
+                                    if (e.target.checked) setTermsError(false);
+                                }}
+                                aria-required="true"
+                                aria-invalid={termsError}
+                                aria-describedby="terms-help"
+                                className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-brand-600 accent-[#0072D6] focus:ring-brand-500"
+                            />
+                            <span className="text-sm text-slate-700 leading-snug">{TERMS_CHECKBOX_LABEL}</span>
+                        </label>
+                        <div id="terms-help" className="mt-2 flex items-center justify-between gap-3 px-1">
+                            {termsError ? (
+                                <p role="alert" className="text-sm font-medium text-red-700">You must agree to continue.</p>
+                            ) : (
+                                <span />
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => setShowNotice((v) => !v)}
+                                className="text-xs font-semibold text-brand-600 hover:underline shrink-0"
+                                aria-expanded={showNotice}
+                            >
+                                {showNotice ? "Hide IP & Usage Notice" : "Read IP & Usage Notice"}
+                            </button>
+                        </div>
+                        {showNotice && (
+                            <div className="mt-2 max-h-48 overflow-y-auto rounded-xl border border-brand-100 bg-brand-50/60 px-4 py-3 text-xs leading-relaxed text-slate-700">
+                                {IP_NOTICE}{" "}
+                                <Link href="/about#ip-notice" target="_blank" className="font-semibold text-brand-700 hover:underline">
+                                    Open on About HEART
+                                </Link>
+                            </div>
+                        )}
+                    </div>
 
                     {error && (
                         <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-4 py-3">
