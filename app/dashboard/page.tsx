@@ -20,10 +20,12 @@ const ISO_FLAGS: Record<string, string> = {
 };
 
 function fmt$T(v: number) {
-  if (Math.abs(v) >= 1e12) return `$${(v / 1e12).toFixed(1)}T`;
-  if (Math.abs(v) >= 1e9) return `$${(v / 1e9).toFixed(1)}B`;
-  if (Math.abs(v) >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
-  return `$${v.toLocaleString()}`;
+  const a = Math.abs(v);
+  const s = v < 0 ? "-" : "";
+  if (a >= 1e12) return `${s}$${(a / 1e12).toFixed(1)}T`;
+  if (a >= 1e9) return `${s}$${(a / 1e9).toFixed(1)}B`;
+  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(1)}M`;
+  return `${s}$${Math.round(a).toLocaleString()}`;
 }
 function fmtShare(v: number) { return `${(v * 100).toFixed(1)}%`; }
 function fmtPct(v: number) { return `${v.toFixed(1)}%`; }
