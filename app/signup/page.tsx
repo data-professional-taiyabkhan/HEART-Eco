@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import AuthShell from "@/components/AuthShell";
 import AuthField from "@/components/AuthField";
-import { IP_NOTICE, TERMS_CHECKBOX_LABEL } from "@/lib/brand";
+import { IP_NOTICE } from "@/lib/brand";
 
 export default function SignupPage() {
     const [fullName, setFullName] = useState("");
@@ -117,7 +117,18 @@ export default function SignupPage() {
                                 aria-describedby="terms-help"
                                 className="mt-0.5 h-5 w-5 shrink-0 rounded border-slate-300 text-brand-600 accent-[#0072D6] focus:ring-brand-500"
                             />
-                            <span className="text-sm text-slate-700 leading-snug">{TERMS_CHECKBOX_LABEL}</span>
+                            {/* Same wording as TERMS_CHECKBOX_LABEL, with the two policies as links. */}
+                            <span className="text-sm text-slate-700 leading-snug">
+                                I agree to the{" "}
+                                <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
+                                    Terms of Use
+                                </Link>
+                                ,{" "}
+                                <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
+                                    Privacy Policy
+                                </Link>
+                                , Non-Redistribution Policy, and IP Attribution requirements
+                            </span>
                         </label>
                         <div id="terms-help" className="mt-2 flex items-center justify-between gap-3 px-1">
                             {termsError ? (
