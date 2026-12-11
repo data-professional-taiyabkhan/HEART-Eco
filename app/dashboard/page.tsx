@@ -8,7 +8,7 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, ReferenceLine
 } from "recharts";
-import type { CountryTimeSeries, CountryYearRow } from "@/app/api/country-timeseries/route";
+import type { CountryResponse, CountryYearRow, MemberYearRow } from "@/app/api/country-timeseries/route";
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -25,6 +25,7 @@ function fmt$T(v: number) {
   if (Math.abs(v) >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
   return `$${v.toLocaleString()}`;
 }
+function fmtShare(v: number) { return `${(v * 100).toFixed(1)}%`; }
 function fmtPct(v: number) { return `${v.toFixed(1)}%`; }
 function fmtNum(v: number) {
   if (Math.abs(v) >= 1e9) return `${(v / 1e9).toFixed(1)}B`;
@@ -142,7 +143,7 @@ function BarTimeChart({ data, dataKey, label, color, yFormatter, title }: {
 export default function DashboardPage() {
   const [countries, setCountries] = useState<Array<{ country: string; iso: string; heartScore: string }>>([]);
   const [selectedCountry, setSelectedCountry] = useState<string>("USA");
-  const [data, setData] = useState<CountryTimeSeries | null>(null);
+  const [data, setData] = useState<CountryResponse | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [loadingData, setLoadingData] = useState(false);
   const [activeTab, setActiveTab] = useState<"economy" | "debt" | "trade" | "social" | "heart">("heart");
@@ -175,8 +176,14 @@ export default function DashboardPage() {
     if (selectedCountry) fetchCountry(selectedCountry);
   }, [selectedCountry, fetchCountry]);
 
+  // The server decides the access level and trims member data; the page only renders what it gets.
+  const core = data?.access === "core" ? data : null;
+  const rows: MemberYearRow[] = data?.rows ?? [];
   // Latest non-predicted row for KPI cards
-  const latest = data?.rows.findLast(r => !r.isPredicted) || data?.rows[data.rows.length - 1];
+  const latest: MemberYearRow | undefined = rows.findLast(r => !r.isPredicted) || rows[rows.length - 1];
+  const coreLatest: CountryYearRow | undefined = core
+    ? core.rows.findLast(r => !r.isPredicted) || core.rows[core.rows.length - 1]
+    : undefined;
 
   const tabs = [
     { id: "heart", label: "HEART Score" },
@@ -263,16 +270,27 @@ export default function DashboardPage() {
           <>
             {/* KPI Strip */}
             {latest && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
-                <StatCard label="GDP" value={fmt$T(latest.gdp)} sub={`${latest.globalGdpPct.toFixed(1)}% of world`} color="brand" />
-                <StatCard label="Per Capita Income" value={fmt$T(latest.pci)} sub={`Adj: ${fmt$T(latest.adjustedPci)}`} color="emerald" />
-                <StatCard label="Inflation" value={fmtPct(latest.inflation)} color={latest.inflation > 5 ? "red" : "sky"} />
-                <StatCard label="Debt / GDP" value={fmtPct(latest.debtToGdp)} color={latest.debtToGdp > 100 ? "red" : "amber"} />
-                <StatCard label="HDI" value={latest.hdi.toFixed(3)} sub={`GINI: ${latest.gini.toFixed(3)}`} color="purple" />
-                <StatCard label="Trade Balance" value={fmt$T(latest.tradeBalance)} color={latest.tradeBalance >= 0 ? "emerald" : "red"} />
-              </div>
+              coreLatest ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
+                  <StatCard label="GDP" value={fmt$T(coreLatest.gdp)} sub={`${coreLatest.globalGdpPct.toFixed(1)}% of world`} color="brand" />
+                  <StatCard label="Per Capita Income" value={fmt$T(coreLatest.pci)} sub={`Adj: ${fmt$T(coreLatest.adjustedPci)}`} color="emerald" />
+                  <StatCard label="Inflation" value={fmtPct(coreLatest.inflation)} color={coreLatest.inflation > 5 ? "red" : "sky"} />
+                  <StatCard label="Debt / GDP" value={fmtPct(coreLatest.debtToGdp)} color={coreLatest.debtToGdp > 100 ? "red" : "amber"} />
+                  <StatCard label="HDI" value={coreLatest.hdi.toFixed(3)} sub={`GINI: ${coreLatest.gini.toFixed(3)}`} color="purple" />
+                  <StatCard label="Trade Balance" value={fmt$T(coreLatest.tradeBalance)} color={coreLatest.tradeBalance >= 0 ? "emerald" : "red"} />
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6">
+                  <StatCard label={`GDP ${latest.year}`} value={fmt$T(latest.gdp)} color="brand" />
+                  <StatCard label="Per Capita Income" value={fmt$T(latest.pci)} color="emerald" />
+                  <StatCard label="Inflation" value={fmtPct(latest.inflation)} color={latest.inflation > 5 ? "red" : "sky"} />
+                  <StatCard label="Debt / GDP" value={fmtPct(latest.debtToGdp)} color={latest.debtToGdp > 100 ? "red" : "amber"} />
+                  <StatCard label="Trade Balance" value={fmt$T(latest.tradeBalance)} color={latest.tradeBalance >= 0 ? "emerald" : "red"} />
+                </div>
+              )
             )}
 
+            {core && (<>
             {/* Tab Navigation */}
             <div className="flex gap-1 bg-white rounded-xl p-1 shadow-sm border border-gray-100 mb-6 flex-wrap">
               {tabs.map(t => (
@@ -293,7 +311,7 @@ export default function DashboardPage() {
             {activeTab === "heart" && (
               <div className="space-y-6">
                 <TimeChart
-                  data={data.rows}
+                  data={core.rows}
                   title="HEART Score Over Time"
                   series={[
                     { key: "heartValue", label: "Heart Value (HV)", color: "#0089F7", formatter: (v) => v.toFixed(3) },
@@ -302,14 +320,14 @@ export default function DashboardPage() {
                   yFormatter={(v) => v.toFixed ? v.toFixed(2) : String(v)}
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <BarTimeChart data={data.rows} dataKey="heartValue" label="Heart Value" color="#0089F7" title="Heart Value (HV) by Year" yFormatter={v => v.toFixed(3)} />
-                  <BarTimeChart data={data.rows} dataKey="heartAffordabilityValue" label="HAV" color="#10b981" title="Heart Affordability Value (HAV)" yFormatter={fmt$T} />
+                  <BarTimeChart data={core.rows} dataKey="heartValue" label="Heart Value" color="#0089F7" title="Heart Value (HV) by Year" yFormatter={v => v.toFixed(3)} />
+                  <BarTimeChart data={core.rows} dataKey="heartAffordabilityValue" label="HAV" color="#10b981" title="Heart Affordability Value (HAV)" yFormatter={fmt$T} />
                 </div>
                 {/* Score timeline cards */}
                 <div className="bg-white rounded-2xl shadow-md p-5 border border-gray-100">
                   <h4 className="text-sm font-bold text-gray-700 mb-4 uppercase tracking-wide">HEART Score Timeline</h4>
                   <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-12 gap-2">
-                    {data.rows.map(r => (
+                    {core.rows.map(r => (
                       <div key={r.year} className={`text-center rounded-xl p-2 ${r.isPredicted ? "bg-brand-50 border border-brand-200" : "bg-gray-50 border border-gray-200"}`}>
                         <p className="text-[10px] text-gray-500 font-medium">{r.year}</p>
                         <p className="text-sm font-black text-brand-700 leading-tight">{r.heartScore}</p>
@@ -325,26 +343,26 @@ export default function DashboardPage() {
             {activeTab === "economy" && (
               <div className="space-y-6">
                 <TimeChart
-                  data={data.rows}
+                  data={core.rows}
                   title="GDP Over Time"
                   series={[{ key: "gdp", label: "GDP (USD)", color: "#0089F7", formatter: fmt$T }]}
                   yFormatter={fmt$T}
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="GDP Growth Rate (%)"
                     series={[{ key: "gdpGrowthRate", label: "GDP Growth %", color: "#10b981", formatter: fmtPct }]}
                     yFormatter={fmtPct}
                   />
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="GDP Share of Global Economy (%)"
                     series={[{ key: "globalGdpPct", label: "Global GDP %", color: "#f59e0b", formatter: fmtPct }]}
                     yFormatter={fmtPct}
                   />
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Per Capita Income (PCI)"
                     series={[
                       { key: "pci", label: "PCI", color: "#8b5cf6", formatter: fmt$T },
@@ -353,17 +371,17 @@ export default function DashboardPage() {
                     yFormatter={fmt$T}
                   />
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Inflation Rate (%)"
                     series={[{ key: "inflation", label: "Inflation %", color: "#ef4444", formatter: fmtPct }]}
                     yFormatter={fmtPct}
                   />
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <BarTimeChart data={data.rows} dataKey="housing" label="Housing (USD)" color="#0089F7" title="Housing Sector" yFormatter={fmt$T} />
-                  <BarTimeChart data={data.rows} dataKey="health" label="Health (USD)" color="#10b981" title="Health Sector" yFormatter={fmt$T} />
-                  <BarTimeChart data={data.rows} dataKey="energy" label="Energy (USD)" color="#f59e0b" title="Energy Sector" yFormatter={fmt$T} />
-                  <BarTimeChart data={data.rows} dataKey="education" label="Education (USD)" color="#8b5cf6" title="Education Sector" yFormatter={fmt$T} />
+                  <BarTimeChart data={core.rows} dataKey="housing" label="Housing (% of GDP)" color="#0089F7" title="Housing Sector (% of GDP)" yFormatter={fmtShare} />
+                  <BarTimeChart data={core.rows} dataKey="health" label="Health (% of GDP)" color="#10b981" title="Health Sector (% of GDP)" yFormatter={fmtShare} />
+                  <BarTimeChart data={core.rows} dataKey="energy" label="Energy (% of GDP)" color="#f59e0b" title="Energy Sector (% of GDP)" yFormatter={fmtShare} />
+                  <BarTimeChart data={core.rows} dataKey="education" label="Education (% of GDP)" color="#8b5cf6" title="Education Sector (% of GDP)" yFormatter={fmtShare} />
                 </div>
               </div>
             )}
@@ -372,7 +390,7 @@ export default function DashboardPage() {
             {activeTab === "debt" && (
               <div className="space-y-6">
                 <TimeChart
-                  data={data.rows}
+                  data={core.rows}
                   title="Total Debt & Interest Payment Over Time"
                   series={[
                     { key: "debt", label: "Total Debt", color: "#ef4444", formatter: fmt$T },
@@ -382,19 +400,19 @@ export default function DashboardPage() {
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Debt to GDP (%)"
                     series={[{ key: "debtToGdp", label: "Debt/GDP %", color: "#ef4444", formatter: fmtPct }]}
                     yFormatter={fmtPct}
                   />
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Interest Payment to GDP (%)"
                     series={[{ key: "interestToGdp", label: "Interest/GDP %", color: "#f59e0b", formatter: fmtPct }]}
                     yFormatter={fmtPct}
                   />
-                  <BarTimeChart data={data.rows} dataKey="debt" label="Total Debt" color="#ef4444" title="Total Debt by Year" yFormatter={fmt$T} />
-                  <BarTimeChart data={data.rows} dataKey="interestPayment" label="Interest Payment" color="#f97316" title="Annual Interest Payment" yFormatter={fmt$T} />
+                  <BarTimeChart data={core.rows} dataKey="debt" label="Total Debt" color="#ef4444" title="Total Debt by Year" yFormatter={fmt$T} />
+                  <BarTimeChart data={core.rows} dataKey="interestPayment" label="Interest Payment" color="#f97316" title="Annual Interest Payment" yFormatter={fmt$T} />
                 </div>
               </div>
             )}
@@ -403,7 +421,7 @@ export default function DashboardPage() {
             {activeTab === "trade" && (
               <div className="space-y-6">
                 <TimeChart
-                  data={data.rows}
+                  data={core.rows}
                   title="Imports & Exports Over Time"
                   series={[
                     { key: "exports", label: "Exports", color: "#10b981", formatter: fmt$T },
@@ -413,19 +431,19 @@ export default function DashboardPage() {
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Trade Balance Over Time"
                     series={[{ key: "tradeBalance", label: "Trade Balance", color: "#0089F7", formatter: fmt$T }]}
                     yFormatter={fmt$T}
                   />
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Trade Balance to GDP (%)"
                     series={[{ key: "tradeBalanceToGdp", label: "Trade Balance/GDP %", color: "#8b5cf6", formatter: fmtPct }]}
                     yFormatter={fmtPct}
                   />
-                  <BarTimeChart data={data.rows} dataKey="exports" label="Exports" color="#10b981" title="Exports by Year" yFormatter={fmt$T} />
-                  <BarTimeChart data={data.rows} dataKey="imports" label="Imports" color="#ef4444" title="Imports by Year" yFormatter={fmt$T} />
+                  <BarTimeChart data={core.rows} dataKey="exports" label="Exports" color="#10b981" title="Exports by Year" yFormatter={fmt$T} />
+                  <BarTimeChart data={core.rows} dataKey="imports" label="Imports" color="#ef4444" title="Imports by Year" yFormatter={fmt$T} />
                 </div>
               </div>
             )}
@@ -434,7 +452,7 @@ export default function DashboardPage() {
             {activeTab === "social" && (
               <div className="space-y-6">
                 <TimeChart
-                  data={data.rows}
+                  data={core.rows}
                   title="HDI & Adjusted HDI Over Time"
                   series={[
                     { key: "hdi", label: "HDI", color: "#0089F7", formatter: (v) => v.toFixed(3) },
@@ -444,13 +462,13 @@ export default function DashboardPage() {
                 />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="GINI Index Over Time"
                     series={[{ key: "gini", label: "GINI", color: "#f59e0b", formatter: (v) => v.toFixed(3) }]}
                     yFormatter={(v) => v.toFixed(3)}
                   />
                   <TimeChart
-                    data={data.rows}
+                    data={core.rows}
                     title="Population Growth"
                     series={[{ key: "population", label: "Population", color: "#8b5cf6", formatter: fmtNum }]}
                     yFormatter={fmtNum}
@@ -463,6 +481,7 @@ export default function DashboardPage() {
             <div className="mt-6 text-xs text-gray-400 flex items-center gap-2 bg-white rounded-xl px-4 py-2 border border-gray-100 w-fit">
               <span className="w-4 h-0.5 bg-brand-300 inline-block" /> Dashed line = start of forecast data (2026–2030)
             </div>
+            </>)}
           </>
         )}
       </div>

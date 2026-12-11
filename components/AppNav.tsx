@@ -5,25 +5,31 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
+// coreOnly links are also blocked server-side for members (middleware + lib/access).
 const NAV_LINKS = [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/compare", label: "Compare" },
-    { href: "/calculator", label: "Calculator" },
-    { href: "/doctrine", label: "Doctrine" },
-    { href: "/assistant", label: "Assistant" },
+    { href: "/dashboard", label: "Dashboard", coreOnly: false },
+    { href: "/compare", label: "Compare", coreOnly: true },
+    { href: "/calculator", label: "Calculator", coreOnly: true },
+    { href: "/doctrine", label: "Doctrine", coreOnly: false },
+    { href: "/assistant", label: "Assistant", coreOnly: false },
 ];
 
 export default function AppNav() {
     const pathname = usePathname();
     const [email, setEmail] = useState<string | null>(null);
     const [firstName, setFirstName] = useState<string | null>(null);
+    const [isCore, setIsCore] = useState(false);
 
     useEffect(() => {
         const supabase = createClient();
-        supabase.auth.getUser().then(({ data }) => {
+        supabase.auth.getUser().then(async ({ data }) => {
             setEmail(data.user?.email ?? null);
             const fullName = data.user?.user_metadata?.full_name as string | undefined;
             setFirstName(fullName ? fullName.trim().split(/\s+/)[0] : null);
+            if (data.user) {
+                const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+                setIsCore(profile?.role === "core");
+            }
         });
     }, []);
 
@@ -40,7 +46,7 @@ export default function AppNav() {
                 </Link>
 
                 <div className="flex flex-wrap items-center gap-1">
-                    {NAV_LINKS.map((link) => {
+                    {NAV_LINKS.filter((link) => isCore || !link.coreOnly).map((link) => {
                         const active = pathname === link.href;
                         return (
                             <Link

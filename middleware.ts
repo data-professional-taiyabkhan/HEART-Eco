@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
+import { getRole, isCoreOnlyPath } from "@/lib/access";
 
 const AUTH_ONLY_PAGES = ["/login", "/signup"];
 
@@ -14,6 +15,7 @@ const PROTECTED_PAGES = [
 const PROTECTED_API_PATHS = [
   "/api/countries",
   "/api/country-timeseries",
+  "/api/global-metrics",
   "/api/heart-chat",
   "/api/calculate",
 ];
@@ -81,7 +83,7 @@ export async function middleware(request: NextRequest) {
     return res;
   }
 
-  const { response, user } = await updateSession(request);
+  const { response, user, supabase } = await updateSession(request);
   if (process.env.SITE_PASSWORD) response.headers.set("X-Robots-Tag", "noindex, nofollow");
 
   const isProtectedApi = PROTECTED_API_PATHS.some((p) =>
@@ -108,6 +110,18 @@ export async function middleware(request: NextRequest) {
     url.pathname = "/dashboard";
     url.search = "";
     return NextResponse.redirect(url);
+  } else if (isCoreOnlyPath(pathname)) {
+    // Compare, Calculator and their data feeds are for core accounts only.
+    const role = await getRole(supabase, user.id);
+    if (role !== "core") {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Not available on your membership" }, { status: 403 });
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = "/dashboard";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
   }
 
   return response;

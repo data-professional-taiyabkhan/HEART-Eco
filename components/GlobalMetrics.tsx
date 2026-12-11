@@ -15,15 +15,10 @@ export default function GlobalMetrics() {
   useEffect(() => {
     async function fetchMetrics() {
       try {
-        const response = await fetch("/api/countries");
+        const response = await fetch("/api/global-metrics");
+        if (!response.ok) return;
         const data = await response.json();
-        if (data.length > 0) {
-          setMetrics({
-            globalGDP: data[0].globalGDP,
-            totalGlobalPopulation: data[0].totalGlobalPopulation,
-            totalGlobalTrade: data[0].totalGlobalTrade,
-          });
-        }
+        if (typeof data?.globalGDP === "number") setMetrics(data);
       } catch (error) {
         console.error("Error fetching global metrics:", error);
       }
