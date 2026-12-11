@@ -1,8 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { getRole } from "@/lib/access";
 
 const MAX_MESSAGE_CHARS = 2000;
 const DAILY_LIMIT = Number(process.env.CHAT_DAILY_LIMIT) || 20;
+
+/** Sends one message to an n8n chat workflow and relays its reply. Upstream errors stay in the server log. */
+async function forward(url: string, user: string, pass: string, message: string, sessionId: string) {
+    const n8nResponse = await fetch(url, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Basic " + Buffer.from(`${user}:${pass}`).toString("base64"),
+        },
+        body: JSON.stringify({ chatInput: message, sessionId }),
+    });
+
+    if (!n8nResponse.ok) {
+        console.error("n8n error:", n8nResponse.status, await n8nResponse.text());
+        return NextResponse.json(
+            { error: "HEART-AI could not answer just now. Please try again in a moment." },
+            { status: 502 }
+        );
+    }
+
+    const data = await n8nResponse.json();
+    // n8n returns { output: "..." } for chat trigger responses
+    const reply = data?.output || data?.text || data?.message || data?.reply || JSON.stringify(data);
+    return NextResponse.json({ reply });
+}
 
 export async function POST(req: NextRequest) {
     try {
@@ -60,6 +86,24 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
+        // Core accounts use the full HEART-AI workflow (unchanged). Members use the
+        // restricted member workflow, which only has Doctrine-level data. The role is
+        // read on the server, never taken from the request. No member URL → no answer.
+        const role = await getRole(supabase, user.id);
+        const targetUrl = role === "core" ? N8N_WEBHOOK_URL : process.env.N8N_MEMBER_WEBHOOK_URL;
+        if (!targetUrl) {
+            console.error("N8N_MEMBER_WEBHOOK_URL is not configured");
+            return NextResponse.json(
+                { error: "The HEART-AI Assistant is temporarily unavailable. Please try again later." },
+                { status: 503 }
+            );
+        }
+
+        if (role === "core") {
+            // Core accounts are not subject to the member daily allowance.
+            return await forward(targetUrl, N8N_BASIC_AUTH_USER, N8N_BASIC_AUTH_PASS, message, user.id);
+        }
+
         const todayUtcMidnight = new Date();
         todayUtcMidnight.setUTCHours(0, 0, 0, 0);
 
@@ -98,35 +142,7 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        const n8nResponse = await fetch(N8N_WEBHOOK_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Basic " + Buffer.from(`${N8N_BASIC_AUTH_USER}:${N8N_BASIC_AUTH_PASS}`).toString("base64"),
-            },
-            body: JSON.stringify({ chatInput: message, sessionId: user.id }),
-        });
-
-        if (!n8nResponse.ok) {
-            const errText = await n8nResponse.text();
-            console.error("n8n error:", n8nResponse.status, errText);
-            return NextResponse.json(
-                { error: `n8n returned ${n8nResponse.status}: ${errText}` },
-                { status: n8nResponse.status }
-            );
-        }
-
-        const data = await n8nResponse.json();
-
-        // n8n returns { output: "..." } for chat trigger responses
-        const reply =
-            data?.output ||
-            data?.text ||
-            data?.message ||
-            data?.reply ||
-            JSON.stringify(data);
-
-        return NextResponse.json({ reply });
+        return await forward(targetUrl, N8N_BASIC_AUTH_USER, N8N_BASIC_AUTH_PASS, message, user.id);
     } catch (error: any) {
         console.error("Error in heart-chat API:", error);
         return NextResponse.json(

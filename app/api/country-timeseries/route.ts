@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 import * as XLSX from "xlsx";
 import * as fs from "fs";
 import * as path from "path";
+import { createClient } from "@/lib/supabase/server";
+import { getRole } from "@/lib/access";
+
+export const dynamic = "force-dynamic";
 
 export interface CountryYearRow {
     year: number;
@@ -41,6 +45,17 @@ export interface CountryTimeSeries {
     iso: string;
     rows: CountryYearRow[];
 }
+
+/** The only per-year fields a member account receives. */
+export type MemberYearRow = Pick<
+    CountryYearRow,
+    | "year" | "isPredicted" | "heartScore" | "affordabilityRanking" | "heartValue"
+    | "gdp" | "pci" | "inflation" | "debtToGdp" | "tradeBalance" | "briefDescription"
+>;
+
+export type CountryResponse =
+    | (CountryTimeSeries & { access: "core" })
+    | { country: string; iso: string; rows: MemberYearRow[]; access: "member" };
 
 const ISO_MAP: Record<string, string> = {
     ARGENTINA: "ar", AUSTRALIA: "au", BRAZIL: "br", CANADA: "ca",
@@ -141,7 +156,31 @@ export async function GET(req: Request) {
             if (!data) {
                 return NextResponse.json({ error: "Country not found" }, { status: 404 });
             }
-            return NextResponse.json(data);
+            const supabase = createClient();
+            const { data: auth } = await supabase.auth.getUser();
+            const role = await getRole(supabase, auth.user?.id);
+            if (role === "core") {
+                return NextResponse.json({ ...data, access: "core" });
+            }
+            // Members: headline figures for the latest actual (non-forecast) year only.
+            // No HDI, GINI, global-GDP share, adjusted values, sector, debt or trade detail.
+            const latest = data.rows.findLast((r) => !r.isPredicted) || data.rows[data.rows.length - 1];
+            const memberRows: MemberYearRow[] = latest
+                ? [{
+                    year: latest.year,
+                    isPredicted: latest.isPredicted,
+                    heartScore: latest.heartScore,
+                    affordabilityRanking: latest.affordabilityRanking,
+                    heartValue: latest.heartValue,
+                    gdp: latest.gdp,
+                    pci: latest.pci,
+                    inflation: latest.inflation,
+                    debtToGdp: latest.debtToGdp,
+                    tradeBalance: latest.tradeBalance,
+                    briefDescription: latest.briefDescription,
+                }]
+                : [];
+            return NextResponse.json({ country: data.country, iso: data.iso, rows: memberRows, access: "member" });
         }
 
         // Return just country names + latest year snapshot for selector

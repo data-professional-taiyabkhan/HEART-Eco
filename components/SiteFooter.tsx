@@ -19,6 +19,16 @@ export function LegalNotice({ dark = false }: { dark?: boolean }) {
             <p className={`mt-2 py-1.5 text-[16px] font-bold tracking-wide ${dark ? "text-white" : "text-slate-800"}`}>
                 Official IP Registration Number: {LEGAL.ipRegistrationNumber}
             </p>
+            <nav
+                aria-label="Legal"
+                className={`mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[14px] font-semibold ${
+                    dark ? "text-sky-200" : "text-brand-700"
+                }`}
+            >
+                <Link href="/privacy" className="underline-offset-4 hover:underline">Privacy Policy</Link>
+                <span aria-hidden className={dark ? "text-white/30" : "text-slate-300"}>|</span>
+                <Link href="/terms" className="underline-offset-4 hover:underline">Terms of Use</Link>
+            </nav>
         </div>
     );
 }

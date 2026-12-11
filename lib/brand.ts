@@ -69,6 +69,6 @@ export const CHAT_NOTICE =
 export const IP_NOTICE =
     "Intellectual Property & Usage Notice: The HEART Score Economic Model, underlying algorithms, proprietary terminology (including ECOWARNATION and EDIRGE), and HEART-AI architecture are the exclusive intellectual property of Khurshid Imtiaz Ul Haque (Registered with the Government of Canada, Official IP Registration Number: 1235518). Unauthorized copying, data scraping, reverse engineering, or commercial redistribution is strictly prohibited. The HEART Equity Quality Price Valuation Framework which is also an integral part of HEART Score Economic Model is made available under open-source terms for academic and practitioner testing, subject to mandatory attribution to founder and rights holder Khurshid Imtiaz Ul Haque and formal commercial licensing for any institutional or revenue-generating deployment.";
 
-/** Signup checkbox label (26 Nov, item 4.2). */
+/** Signup checkbox label (26 Nov item 4.2, updated 5 Dec 23:48 to add the Privacy Policy). */
 export const TERMS_CHECKBOX_LABEL =
-    "I agree to the Terms of Use, Non-Redistribution Policy, and IP Attribution requirements";
+    "I agree to the Terms of Use, Privacy Policy, Non-Redistribution Policy, and IP Attribution requirements";

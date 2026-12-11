@@ -5,7 +5,7 @@ import GlobalMetrics from "@/components/GlobalMetrics";
 import { AppFooter } from "@/components/SiteFooter";
 
 // Pages that render their own footer (homepage) or a full-screen shell (auth pages).
-const OWN_FOOTER = ["/", "/about", "/login", "/signup", "/forgot-password", "/reset-password"];
+const OWN_FOOTER = ["/", "/about", "/privacy", "/terms", "/login", "/signup", "/forgot-password", "/reset-password"];
 
 export default function LayoutClient({
   children,

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Script from "next/script";
 import { useEffect, useState } from "react";
 
@@ -76,16 +77,21 @@ export default function Analytics() {
                     className="fixed inset-x-0 bottom-0 z-50 p-4 sm:p-6"
                 >
                     <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-brand-900/10 p-5 sm:flex sm:items-center sm:gap-6">
+                        {/* Wording per the IP owner's email of 5 Dec 2026 (COOKIE_NOTICE). Analytics
+                            cookies are still only set after "Accept" (Clarity ConsentV2). */}
                         <p className="text-sm text-slate-600 leading-relaxed">
-                            We use Microsoft Clarity analytics cookies to see how the site is used, so we can improve it.
-                            No advertising cookies. You can accept or decline.
+                            We use essential cookies to manage member login sessions and improve your experience on
+                            ecoheartai.com. By continuing to use this site, you agree to our{" "}
+                            <Link href="/privacy" className="font-semibold text-brand-700 underline underline-offset-2">Privacy Policy</Link>{" "}
+                            and{" "}
+                            <Link href="/terms" className="font-semibold text-brand-700 underline underline-offset-2">Terms of Use</Link>.
                         </p>
                         <div className="mt-4 flex shrink-0 gap-3 sm:mt-0">
                             <button
                                 onClick={() => choose("denied")}
                                 className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                             >
-                                Decline
+                                Essential only
                             </button>
                             <button
                                 onClick={() => choose("granted")}
