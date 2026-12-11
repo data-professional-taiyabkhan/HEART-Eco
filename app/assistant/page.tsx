@@ -24,15 +24,19 @@ export default function AssistantPage() {
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const scrollBoxRef = useRef<HTMLDivElement>(null);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
+    // Scroll only the chat box, never the browser window. (scrollIntoView also
+    // scrolled the page itself, so the window jumped down to the footer on send.)
     const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        const box = scrollBoxRef.current;
+        if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
     };
 
     useEffect(() => {
         scrollToBottom();
-    }, [messages]);
+    }, [messages, loading]);
 
     const sendMessage = async (text?: string) => {
         const userMessage = (text || input).trim();
@@ -140,7 +144,7 @@ export default function AssistantPage() {
                 {/* Chat Container */}
                 <div className="flex-1 flex flex-col bg-white rounded-2xl border border-gray-200 shadow-md overflow-hidden animate-fadeIn" style={{ animationDelay: "0.1s", minHeight: "0" }}>
                     {/* Messages Area */}
-                    <div className="flex-1 overflow-y-auto p-6" data-clarity-mask="true" style={{ minHeight: "400px", maxHeight: "calc(100vh - 320px)" }}>
+                    <div ref={scrollBoxRef} className="flex-1 overflow-y-auto p-6" data-clarity-mask="true" style={{ minHeight: "400px", maxHeight: "calc(100vh - 320px)" }}>
                         {messages.length === 0 ? (
                             <div className="flex flex-col items-center justify-center h-full text-center">
                                 <div className="mb-8">
